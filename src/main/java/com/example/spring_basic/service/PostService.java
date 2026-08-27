@@ -2,6 +2,7 @@ package com.example.spring_basic.service;
 
 import com.example.spring_basic.data.*;
 import com.example.spring_basic.exception.PostNotFoundException;
+import com.example.spring_basic.mapper.PostMapper;
 import com.example.spring_basic.repository.PostRepository;
 import org.springframework.stereotype.Service;
 
@@ -10,9 +11,11 @@ import java.util.List;
 @Service
 public class PostService {
     private final PostRepository postRepository;
+    private final PostMapper postMapper;
 
-    public PostService(PostRepository postRepository) {
+    public PostService(PostRepository postRepository, PostMapper postMapper) {
         this.postRepository = postRepository;
+        this.postMapper = postMapper;
     }
 
     public PostResponse getPost(Long id) {
@@ -24,24 +27,14 @@ public class PostService {
                         )
                 );
 
-        return new PostResponse(
-                post.getId(),
-                post.getUserId(),
-                post.getTitle(),
-                post.getBody()
-        );
+        return postMapper.toResponse(post);
     }
 
     public List<PostResponse> getUserPost(Long userId) {
         return postRepository
                 .findByUserId(userId)
                 .stream()
-                .map(post -> new PostResponse(
-                        post.getId(),
-                        post.getUserId(),
-                        post.getTitle(),
-                        post.getBody()
-                ))
+                .map(postMapper::toResponse)
                 .toList();
     }
 
@@ -64,14 +57,7 @@ public class PostService {
                 request.getBody()
         );
 
-        post = postRepository.save(post);
-
-        return new PostResponse(
-                post.getId(),
-                post.getUserId(),
-                post.getTitle(),
-                post.getBody()
-        );
+        return postMapper.toResponse(postRepository.save(post));
     }
 
     public PostResponse updatePost(Long id, UpdatePostRequest request) {
@@ -85,14 +71,7 @@ public class PostService {
         post.setTitle(request.title());
         post.setBody(request.body());
 
-        post = postRepository.save(post);
-
-        return new PostResponse(
-                post.getId(),
-                post.getUserId(),
-                post.getTitle(),
-                post.getBody()
-        );
+        return postMapper.toResponse(postRepository.save(post));
     }
 
     public String deletePost(Long id) {
