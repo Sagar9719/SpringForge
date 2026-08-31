@@ -16,12 +16,4 @@ class HelloController {
     String about() {
         return "Day 1 Of AI";
     }
-
-    @GetMapping("/user")
-    User user() {
-        return new User(
-                "Sagar Dehlan",
-                "Spring AI"
-        );
-    }
 }

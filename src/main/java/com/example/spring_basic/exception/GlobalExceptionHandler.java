@@ -33,4 +33,16 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.BAD_REQUEST)
                 .body(errorResponse);
     }
+
+    @ExceptionHandler(UserNameExistException.class)
+    public ResponseEntity<ErrorResponse> handleUserNameExist(UserNameExistException exception) {
+        ErrorResponse errorResponse = new ErrorResponse(
+                409,
+                exception.getMessage()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(errorResponse);
+    }
 }

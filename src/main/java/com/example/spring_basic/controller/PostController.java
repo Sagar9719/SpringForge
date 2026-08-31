@@ -3,6 +3,8 @@ package com.example.spring_basic.controller;
 import com.example.spring_basic.data.*;
 import com.example.spring_basic.service.PostService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,8 +19,10 @@ public class PostController {
     }
 
     @GetMapping("/{id}")
-    public PostResponse getPost(@PathVariable Long id) {
-        return postService.getPost(id);
+    public ResponseEntity<PostResponse> getPost(@PathVariable Long id) {
+        return ResponseEntity.ok(
+                postService.getPost(id)
+        );
     }
 
     @GetMapping
@@ -32,23 +36,28 @@ public class PostController {
     }
 
     @PostMapping
-    public PostResponse createPost(@Valid @RequestBody CreatePostRequest request) {
-        return postService.createPost(request);
+    public ResponseEntity<PostResponse> createPost(@Valid @RequestBody CreatePostRequest request) {
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(postService.createPost(request));
     }
 
     @PutMapping("/{id}")
-    public PostResponse updatePost(
+    public ResponseEntity<PostResponse> updatePost(
             @PathVariable Long id,
             @Valid @RequestBody UpdatePostRequest request
     ) {
-        return postService.updatePost(id, request);
+        return ResponseEntity.ok(
+                postService.updatePost(id, request)
+        );
     }
 
     @DeleteMapping("/{id}")
-    public String deletePost(
+    public ResponseEntity<Void> deletePost(
             @PathVariable Long id
     ) {
-        return postService.deletePost(id);
+        postService.deletePost(id);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping
