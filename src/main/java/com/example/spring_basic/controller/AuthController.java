@@ -1,5 +1,6 @@
 package com.example.spring_basic.controller;
 
+import com.example.spring_basic.data.AuthResponse;
 import com.example.spring_basic.data.LoginRequest;
 import com.example.spring_basic.data.RegisterRequest;
 import com.example.spring_basic.service.AuthService;
@@ -28,11 +29,11 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Void> login(
+    public ResponseEntity<AuthResponse> login(
             @Valid @RequestBody LoginRequest request
     ) {
-        authService.login(request);
-
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(
+                authService.login(request)
+        );
     }
 }
