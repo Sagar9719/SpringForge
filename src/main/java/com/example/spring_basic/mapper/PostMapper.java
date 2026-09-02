@@ -9,7 +9,6 @@ public class PostMapper {
     public PostResponse toResponse(Post post) {
         return new PostResponse(
                 post.getId(),
-                post.getUserId(),
                 post.getTitle(),
                 post.getBody()
         );

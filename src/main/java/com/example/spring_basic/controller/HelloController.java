@@ -1,6 +1,5 @@
 package com.example.spring_basic.controller;
 
-import com.example.spring_basic.data.User;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 

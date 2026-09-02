@@ -2,6 +2,8 @@ package com.example.spring_basic.data;
 
 import jakarta.persistence.*;
 
+import java.util.List;
+
 @Entity
 @Table(name = "users")
 public class User {
@@ -17,6 +19,9 @@ public class User {
 
     @Column(nullable = false)
     private String role;
+
+    @OneToMany(mappedBy = "user")
+    private List<Post> posts;
 
     public User() {}
 
@@ -46,6 +51,10 @@ public class User {
         return role;
     }
 
+    private List<Post> getPosts() {
+        return posts;
+    }
+
     public void setUsername(String username) {
         this.username = username;
     }
@@ -56,5 +65,9 @@ public class User {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public void setPosts(List<Post> posts) {
+        this.posts = posts;
     }
 }

@@ -26,8 +26,8 @@ public class PostController {
     }
 
     @GetMapping
-    public List<PostResponse> getUserPost(@RequestParam Long userId) {
-        return postService.getUserPost(userId);
+    public List<PostResponse> getUserPost() {
+        return postService.getUserPost();
     }
 
     @GetMapping("/{id}/title")
@@ -58,12 +58,5 @@ public class PostController {
     ) {
         postService.deletePost(id);
         return ResponseEntity.noContent().build();
-    }
-
-    @DeleteMapping
-    public String deletePost(
-            @Valid @RequestBody DeletePostRequest request
-    ) {
-        return postService.deletePostEntity(request);
     }
 }

@@ -4,18 +4,24 @@ import com.example.spring_basic.data.*;
 import com.example.spring_basic.exception.PostNotFoundException;
 import com.example.spring_basic.mapper.PostMapper;
 import com.example.spring_basic.repository.PostRepository;
+import com.example.spring_basic.repository.UserRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-
+import org.springframework.security.access.AccessDeniedException;
 import java.util.List;
 
 @Service
 public class PostService {
     private final PostRepository postRepository;
     private final PostMapper postMapper;
+    private final UserRepository userRepository;
 
-    public PostService(PostRepository postRepository, PostMapper postMapper) {
+    public PostService(PostRepository postRepository, PostMapper postMapper, UserRepository userRepository) {
         this.postRepository = postRepository;
         this.postMapper = postMapper;
+        this.userRepository = userRepository;
     }
 
     public PostResponse getPost(Long id) {
@@ -30,9 +36,26 @@ public class PostService {
         return postMapper.toResponse(post);
     }
 
-    public List<PostResponse> getUserPost(Long userId) {
+    public List<PostResponse> getUserPost() {
+        Authentication authentication =
+                SecurityContextHolder
+                        .getContext()
+                        .getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new UsernameNotFoundException("User is not authenticated");
+        }
+
+        String username  = authentication.getName();
+
+        User user = userRepository
+                .findByUsername(username)
+                .orElseThrow(() ->
+                        new UsernameNotFoundException("User not found")
+                );
+
         return postRepository
-                .findByUserId(userId)
+                .findByUser(user)
                 .stream()
                 .map(postMapper::toResponse)
                 .toList();
@@ -51,8 +74,25 @@ public class PostService {
     }
 
     public PostResponse createPost(CreatePostRequest request) {
+        Authentication authentication =
+                SecurityContextHolder
+                        .getContext()
+                        .getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new UsernameNotFoundException("User is not authenticated");
+        }
+
+        String username  = authentication.getName();
+
+        User user = userRepository
+                .findByUsername(username)
+                .orElseThrow(() ->
+                        new UsernameNotFoundException("User not found")
+                );
+
         Post post = new Post(
-                request.getUserId(),
+                user,
                 request.getTitle(),
                 request.getBody()
         );
@@ -74,7 +114,24 @@ public class PostService {
         return postMapper.toResponse(postRepository.save(post));
     }
 
-    public String deletePost(Long id) {
+    public void deletePost(Long id) {
+        Authentication authentication =
+                SecurityContextHolder
+                        .getContext()
+                        .getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new UsernameNotFoundException("User is not authenticated");
+        }
+
+        String username = authentication.getName();
+
+        User user = userRepository
+                .findByUsername(username)
+                .orElseThrow(() ->
+                        new UsernameNotFoundException("User not found")
+                );
+
         Post post = postRepository
                 .findById(id)
                 .orElseThrow(() ->
@@ -83,26 +140,12 @@ public class PostService {
                         )
                 );
 
-        postRepository.delete(post);
-
-        return "Post deleted successfully with id: " + id;
-    }
-
-    public String deletePostEntity(DeletePostRequest request) {
-        Post post = postRepository
-                .findByUserIdAndTitleAndBody(
-                        request.userId(),
-                        request.title(),
-                        request.body()
-                )
-                .orElseThrow(() ->
-                                new PostNotFoundException(
-                                        "Post not found"
-                                )
-                        );
+        if (!post.getUser().getId().equals(user.getId())) {
+            throw new AccessDeniedException(
+                    "You are not allowed to delete this post"
+            );
+        }
 
         postRepository.delete(post);
-
-        return "Post deleted successfully";
     }
 }

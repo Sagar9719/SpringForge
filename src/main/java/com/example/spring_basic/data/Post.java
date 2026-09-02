@@ -9,7 +9,9 @@ public class Post {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long userId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
     private String title;
 
@@ -19,18 +21,14 @@ public class Post {
 
     protected Post() {}
 
-    public Post(Long userId, String title, String body) {
-        this.userId = userId;
+    public Post(User user, String title, String body) {
+        this.user = user;
         this.title = title;
         this.body = body;
     }
 
     public Long getId() {
         return id;
-    }
-
-    public Long getUserId() {
-        return userId;
     }
 
     public String getTitle() {
@@ -41,8 +39,8 @@ public class Post {
         return body;
     }
 
-    public void setUserId(Long userId) {
-        this.userId = userId;
+    public User getUser() {
+        return user;
     }
 
     public void setTitle(String title) {
@@ -51,5 +49,9 @@ public class Post {
 
     public void setBody(String body) {
         this.body = body;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 }
